@@ -321,7 +321,7 @@ Discover more coding exercises, experiments, learning repositories, and developm
 </p>
 
 <p align="center">
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=palaksharma032&theme=github-compact&hide_border=true" width="100%" alt="GitHub Contribution Activity"/>
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=palaksharma032&theme=react-dark&hide_border=true" width="100%" alt="GitHub Contribution Activity"/>
 </p>
 
 ---
