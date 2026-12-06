@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="222" viewBox="0 0 820 222" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0D1117"/><stop offset="1" stop-color="#151B2B"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#60A5FA"/>
+  </linearGradient>
+  <linearGradient id="warm" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFB4A2"/><stop offset=".5" stop-color="#FF6C61"/><stop offset="1" stop-color="#A78BFA"/>
+  </linearGradient>
+</defs>
+<style>
+  text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important} }
+  
+    .t{opacity:0;animation:up .7s ease forwards}
+    @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    
+</style>
+<rect x="0.5" y="0.5" width="819" height="221" rx="14" fill="url(#bg)" stroke="#30363D"/>
+<text x="28" y="38" font-size="17" font-weight="600" fill="#A78BFA">GitHub Signals · last 12 months</text><text x="792" y="38" text-anchor="end" font-size="11" fill="#8B949E">@palaksharma032 · refreshed 06 Dec 2026</text><g class="t" style="animation-delay:0.00s">
+  <rect x="28" y="58" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="28" y="70" width="3" height="40" rx="1.5" fill="#A78BFA"/>
+  <text x="44" y="82" font-size="12" fill="#8B949E">Contributions</text>
+  <text x="44" y="110" font-size="25" font-weight="700" fill="#A78BFA">182</text>
+</g><g class="t" style="animation-delay:0.08s">
+  <rect x="222" y="58" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="222" y="70" width="3" height="40" rx="1.5" fill="#60A5FA"/>
+  <text x="238" y="82" font-size="12" fill="#8B949E">Commits</text>
+  <text x="238" y="110" font-size="25" font-weight="700" fill="#60A5FA">161</text>
+</g><g class="t" style="animation-delay:0.16s">
+  <rect x="416" y="58" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="416" y="70" width="3" height="40" rx="1.5" fill="#22D3EE"/>
+  <text x="432" y="82" font-size="12" fill="#8B949E">Pull requests</text>
+  <text x="432" y="110" font-size="25" font-weight="700" fill="#22D3EE">9</text>
+</g><g class="t" style="animation-delay:0.24s">
+  <rect x="610" y="58" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="610" y="70" width="3" height="40" rx="1.5" fill="#FFB4A2"/>
+  <text x="626" y="82" font-size="12" fill="#8B949E">Issues opened</text>
+  <text x="626" y="110" font-size="25" font-weight="700" fill="#FFB4A2">1</text>
+</g><g class="t" style="animation-delay:0.32s">
+  <rect x="28" y="134" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="28" y="146" width="3" height="40" rx="1.5" fill="#60A5FA"/>
+  <text x="44" y="158" font-size="12" fill="#8B949E">Public repos</text>
+  <text x="44" y="186" font-size="25" font-weight="700" fill="#60A5FA">10</text>
+</g><g class="t" style="animation-delay:0.40s">
+  <rect x="222" y="134" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="222" y="146" width="3" height="40" rx="1.5" fill="#FFB4A2"/>
+  <text x="238" y="158" font-size="12" fill="#8B949E">Stars earned</text>
+  <text x="238" y="186" font-size="25" font-weight="700" fill="#FFB4A2">10</text>
+</g><g class="t" style="animation-delay:0.48s">
+  <rect x="416" y="134" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="416" y="146" width="3" height="40" rx="1.5" fill="#FF6C61"/>
+  <text x="432" y="158" font-size="12" fill="#8B949E">Current streak (days)</text>
+  <text x="432" y="186" font-size="25" font-weight="700" fill="#FF6C61">2</text>
+</g><g class="t" style="animation-delay:0.56s">
+  <rect x="610" y="134" width="180" height="64" rx="10" fill="#161B22" stroke="#30363D"/>
+  <rect x="610" y="146" width="3" height="40" rx="1.5" fill="#A78BFA"/>
+  <text x="626" y="158" font-size="12" fill="#8B949E">Longest streak (days)</text>
+  <text x="626" y="186" font-size="25" font-weight="700" fill="#A78BFA">12</text>
+</g></svg>

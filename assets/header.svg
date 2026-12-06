@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="250" viewBox="0 0 820 250" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0D1117"/><stop offset="1" stop-color="#151B2B"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#60A5FA"/>
+  </linearGradient>
+  <linearGradient id="warm" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFB4A2"/><stop offset=".5" stop-color="#FF6C61"/><stop offset="1" stop-color="#A78BFA"/>
+  </linearGradient>
+</defs>
+<style>
+  text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important} }
+  
+    .role{opacity:0;animation:role 12s ease-in-out infinite}
+    @keyframes role{0%{opacity:0;transform:translateY(8px)}5%,30%{opacity:1;transform:none}35%,100%{opacity:0;transform:translateY(-8px)}}
+    .fl{opacity:0;animation:fl 14s linear infinite;font-family:Consolas,Menlo,monospace}
+    @keyframes fl{0%{opacity:0;transform:translateY(0)}10%{opacity:.5}80%{opacity:.25}100%{opacity:0;transform:translateY(-190px)}}
+    .orb1{animation:o1 16s ease-in-out infinite alternate}
+    .orb2{animation:o2 19s ease-in-out infinite alternate}
+    @keyframes o1{to{transform:translate(90px,24px)}}
+    @keyframes o2{to{transform:translate(-110px,-20px)}}
+    
+</style>
+<rect x="0.5" y="0.5" width="819" height="249" rx="14" fill="url(#bg)" stroke="#30363D"/>
+<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
+<clipPath id="clip"><rect width="820" height="250" rx="14"/></clipPath></defs>
+<g clip-path="url(#clip)">
+  <circle class="orb1" cx="170" cy="70" r="90" fill="#A78BFA" opacity=".35" filter="url(#blur)"/>
+  <circle class="orb2" cx="660" cy="190" r="100" fill="#60A5FA" opacity=".28" filter="url(#blur)"/>
+  <circle cx="420" cy="30" r="60" fill="#FF6C61" opacity=".16" filter="url(#blur)"/>
+  <text class="fl" style="animation-delay:0.0s" x="36" y="236" font-size="15" fill="#60A5FA">{ }</text><text class="fl" style="animation-delay:-1.7s" x="92" y="236" font-size="15" fill="#A78BFA">&lt;/&gt;</text><text class="fl" style="animation-delay:-3.4s" x="150" y="236" font-size="15" fill="#60A5FA">def</text><text class="fl" style="animation-delay:-5.1s" x="205" y="236" font-size="15" fill="#A78BFA">=&gt;</text><text class="fl" style="animation-delay:-6.8s" x="615" y="236" font-size="15" fill="#60A5FA">[ ]</text><text class="fl" style="animation-delay:-8.5s" x="670" y="236" font-size="15" fill="#A78BFA">AI</text><text class="fl" style="animation-delay:-10.2s" x="730" y="236" font-size="15" fill="#60A5FA">git</text><text class="fl" style="animation-delay:-11.9s" x="780" y="236" font-size="15" fill="#A78BFA">( )</text>
+</g>
+<text x="410" y="66" text-anchor="middle" font-size="11" letter-spacing="3" fill="#8B949E">STUDENT DEVELOPER · ASPIRING SOFTWARE ENGINEER · OPEN SOURCE CONTRIBUTOR</text>
+<text x="410" y="140" text-anchor="middle" font-size="58" font-weight="700" fill="url(#warm)">Palak Sharma</text>
+<text class="role" style="animation-delay:0s" x="410" y="178" text-anchor="middle" font-size="20" fill="#C9D1D9">B.Tech CSE Student</text><text class="role" style="animation-delay:4s" x="410" y="178" text-anchor="middle" font-size="20" fill="#C9D1D9">Learning Full-Stack Development</text><text class="role" style="animation-delay:8s" x="410" y="178" text-anchor="middle" font-size="20" fill="#C9D1D9">Exploring AI &amp; Machine Learning</text>
+<rect x="350" y="206" width="120" height="3" rx="1.5" fill="url(#accent)"/>
+</svg>
