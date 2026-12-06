@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Builds self-hosted profile cards (SVG) straight from the GitHub API.
 
-No third-party servers, no pip installs: this only uses the Python standard
-library, so nothing can go down or hit a rate limit except GitHub itself.
+Standard library only, no third-party servers, so nothing can go down or hit a
+rate limit except GitHub itself.
 
 Writes into ./assets:
-  header.svg         animated name banner
-  stats.svg          GitHub numbers + streaks
+  stats.svg          contributions donut + key numbers + streaks
+  orbit.svg          languages as planets orbiting a sun
+  rhythm.svg         which weekdays you commit on
   constellation.svg  your last year of contributions drawn as a night sky
-  languages.svg      top languages across your public repos
-  leetcode.svg       LeetCode solved counts (keeps the old file if LeetCode blocks us)
 """
 import datetime as dt
 import html
@@ -23,7 +22,6 @@ from pathlib import Path
 
 USER = os.environ.get("GH_USER", "palaksharma032")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
-LEETCODE_USER = os.environ.get("LEETCODE_USER", "SNOZGle7Id")
 OUT = Path("assets")
 OUT.mkdir(exist_ok=True)
 
@@ -33,6 +31,8 @@ BG, PANEL, BORDER = "#0D1117", "#161B22", "#30363D"
 TEXT, MUTED = "#C9D1D9", "#8B949E"
 PURPLE, BLUE, CYAN = "#A78BFA", "#60A5FA", "#22D3EE"
 PEACH, CORAL = "#FFB4A2", "#FF6C61"
+DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+DAYS_LONG = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
 
 esc = html.escape
 TODAY = dt.datetime.now(dt.timezone.utc).strftime("%d %b %Y")
@@ -96,8 +96,7 @@ def fetch_github():
             date = dt.date.fromisoformat(d["date"])
             days.append((date, d["contributionCount"], date.isoweekday() % 7, wi))
 
-    langs = {}
-    stars = 0
+    langs, stars = {}, 0
     for repo in u["repositories"]["nodes"]:
         stars += repo["stargazerCount"]
         for e in repo["languages"]["edges"]:
@@ -119,6 +118,10 @@ def fetch_github():
         current += 1
         i -= 1
 
+    weekday = [0] * 7
+    for _, c, dow, _ in days:
+        weekday[dow] += c
+
     return {
         "total": cal["totalContributions"],
         "commits": cc["totalCommitContributions"],
@@ -132,29 +135,9 @@ def fetch_github():
         "langs": langs,
         "current": current,
         "longest": longest,
+        "active": sum(1 for c in counts if c > 0),
+        "weekday": weekday,
     }
-
-
-def fetch_leetcode():
-    query = """
-    query($u:String!){
-      allQuestionsCount{ difficulty count }
-      matchedUser(username:$u){ submitStats{ acSubmissionNum{ difficulty count } } }
-    }"""
-    req = urllib.request.Request(
-        "https://leetcode.com/graphql",
-        data=json.dumps({"query": query, "variables": {"u": LEETCODE_USER}}).encode(),
-        headers={
-            "Content-Type": "application/json",
-            "Referer": "https://leetcode.com",
-            "User-Agent": "Mozilla/5.0 (profile-cards)",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.load(r)["data"]
-    solved = {x["difficulty"]: x["count"] for x in data["matchedUser"]["submitStats"]["acSubmissionNum"]}
-    totals = {x["difficulty"]: x["count"] for x in data["allQuestionsCount"]}
-    return solved, totals
 
 
 # --------------------------------------------------------------------------
@@ -169,8 +152,14 @@ def svg_open(w, h, css=""):
   <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="{PURPLE}"/><stop offset="1" stop-color="{BLUE}"/>
   </linearGradient>
-  <linearGradient id="warm" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="{PEACH}"/><stop offset=".5" stop-color="{CORAL}"/><stop offset="1" stop-color="{PURPLE}"/>
+  <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="{PEACH}"/><stop offset=".55" stop-color="{CORAL}"/><stop offset="1" stop-color="{PURPLE}"/>
+  </linearGradient>
+  <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{BLUE}"/><stop offset="1" stop-color="{PURPLE}" stop-opacity=".55"/>
+  </linearGradient>
+  <linearGradient id="barhot" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="{PEACH}"/><stop offset="1" stop-color="{CORAL}" stop-opacity=".7"/>
   </linearGradient>
 </defs>
 <style>
@@ -182,6 +171,13 @@ def svg_open(w, h, css=""):
 """
 
 
+def title(text, right=None, w=820, pad=28):
+    s = f'<text x="{pad}" y="38" font-size="17" font-weight="600" fill="{PURPLE}">{esc(text)}</text>'
+    if right:
+        s += f'<text x="{w - pad}" y="38" text-anchor="end" font-size="11" fill="{MUTED}">{esc(right)}</text>'
+    return s
+
+
 def write(name, content):
     (OUT / name).write_text(content, encoding="utf-8")
     print("wrote", OUT / name)
@@ -190,76 +186,127 @@ def write(name, content):
 # --------------------------------------------------------------------------
 # Cards
 # --------------------------------------------------------------------------
-def header_svg():
-    w, h = 820, 250
-    roles = ["B.Tech CSE Student", "Learning Full-Stack Development", "Exploring AI & Machine Learning"]
-    role_text = "".join(
-        f'<text class="role" style="animation-delay:{i * 4}s" x="410" y="178" text-anchor="middle" '
-        f'font-size="20" fill="{TEXT}">{esc(r)}</text>'
-        for i, r in enumerate(roles)
-    )
-    glyphs = ["{ }", "</>", "def", "=>", "[ ]", "AI", "git", "( )"]
-    floats = "".join(
-        f'<text class="fl" style="animation-delay:{-i * 1.7:.1f}s" x="{[36, 92, 150, 205, 615, 670, 730, 780][i]}" y="236" '
-        f'font-size="15" fill="{PURPLE if i % 2 else BLUE}">{esc(g)}</text>'
-        for i, g in enumerate(glyphs)
-    )
-    css = """
-    .role{opacity:0;animation:role 12s ease-in-out infinite}
-    @keyframes role{0%{opacity:0;transform:translateY(8px)}5%,30%{opacity:1;transform:none}35%,100%{opacity:0;transform:translateY(-8px)}}
-    .fl{opacity:0;animation:fl 14s linear infinite;font-family:Consolas,Menlo,monospace}
-    @keyframes fl{0%{opacity:0;transform:translateY(0)}10%{opacity:.5}80%{opacity:.25}100%{opacity:0;transform:translateY(-190px)}}
-    .orb1{animation:o1 16s ease-in-out infinite alternate}
-    .orb2{animation:o2 19s ease-in-out infinite alternate}
-    @keyframes o1{to{transform:translate(90px,24px)}}
-    @keyframes o2{to{transform:translate(-110px,-20px)}}
-    """
-    s = svg_open(w, h, css)
-    s += f"""<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
-<clipPath id="clip"><rect width="{w}" height="{h}" rx="14"/></clipPath></defs>
-<g clip-path="url(#clip)">
-  <circle class="orb1" cx="170" cy="70" r="90" fill="{PURPLE}" opacity=".35" filter="url(#blur)"/>
-  <circle class="orb2" cx="660" cy="190" r="100" fill="{BLUE}" opacity=".28" filter="url(#blur)"/>
-  <circle cx="420" cy="30" r="60" fill="{CORAL}" opacity=".16" filter="url(#blur)"/>
-  {floats}
-</g>
-<text x="410" y="66" text-anchor="middle" font-size="11" letter-spacing="3" fill="{MUTED}">STUDENT DEVELOPER · ASPIRING SOFTWARE ENGINEER · OPEN SOURCE CONTRIBUTOR</text>
-<text x="410" y="140" text-anchor="middle" font-size="58" font-weight="700" fill="url(#warm)">Palak Sharma</text>
-{role_text}
-<rect x="350" y="206" width="120" height="3" rx="1.5" fill="url(#accent)"/>
-</svg>"""
-    return s
+def donut(cx, cy, r, parts, width=14):
+    c = 2 * math.pi * r
+    out = (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{BORDER}" '
+           f'stroke-width="{width}" opacity=".6"/>')
+    parts = [(v, col) for v, col in parts if v > 0]
+    total = sum(v for v, _ in parts)
+    if not total:
+        return out
+    gap = 3 if len(parts) > 1 else 0
+    offset = 0.0
+    for v, col in parts:
+        seg = c * v / total
+        dash = max(seg - gap, 0.5)
+        out += (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{col}" stroke-width="{width}" '
+                f'stroke-dasharray="{dash:.2f} {c - dash:.2f}" stroke-dashoffset="{-offset:.2f}" '
+                f'transform="rotate(-90 {cx} {cy})"/>')
+        offset += seg
+    return out
 
 
 def stats_svg(d):
-    w, h = 820, 222
+    w, h = 820, 244
+    css = ".t{opacity:0;animation:up .7s ease forwards}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+    s = svg_open(w, h, css)
+    s += title("GitHub Signals", f"last 12 months · refreshed {TODAY}")
+
+    # left panel: contribution mix donut
+    px, py, pw, ph = 28, 58, 300, 164
+    s += f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="12" fill="{PANEL}" stroke="{BORDER}"/>'
+    cx, cy = px + 84, py + ph // 2
+    s += donut(cx, cy, 44, [(d["commits"], BLUE), (d["prs"], PURPLE), (d["issues"], PEACH)])
+    s += f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-size="22" font-weight="700" fill="{TEXT}">{d["total"]:,}</text>'
+    s += f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" font-size="10" fill="{MUTED}">contributions</text>'
+    legend = [("Commits", d["commits"], BLUE), ("Pull requests", d["prs"], PURPLE), ("Issues opened", d["issues"], PEACH)]
+    for i, (name, val, col) in enumerate(legend):
+        ly = py + 42 + i * 40
+        s += f'<circle cx="{px + 188}" cy="{ly - 4}" r="5" fill="{col}"/>'
+        s += f'<text x="{px + 202}" y="{ly}" font-size="12" fill="{MUTED}">{name}</text>'
+        s += f'<text x="{px + 202}" y="{ly + 18}" font-size="16" font-weight="700" fill="{TEXT}">{val:,}</text>'
+
+    # right: 3 x 2 tiles
     tiles = [
-        ("Contributions", f"{d['total']:,}", PURPLE),
-        ("Commits", f"{d['commits']:,}", BLUE),
-        ("Pull requests", f"{d['prs']:,}", CYAN),
-        ("Issues opened", f"{d['issues']:,}", PEACH),
         ("Public repos", f"{d['repos']:,}", BLUE),
         ("Stars earned", f"{d['stars']:,}", PEACH),
-        ("Current streak (days)", f"{d['current']}", CORAL),
-        ("Longest streak (days)", f"{d['longest']}", PURPLE),
+        ("Followers", f"{d['followers']:,}", PURPLE),
+        ("Current streak", f"{d['current']} days", CORAL),
+        ("Longest streak", f"{d['longest']} days", CYAN),
+        ("Active days", f"{d['active']:,}", PURPLE),
     ]
-    css = """
-    .t{opacity:0;animation:up .7s ease forwards}
-    @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-    """
-    s = svg_open(w, h, css)
-    s += f'<text x="28" y="38" font-size="17" font-weight="600" fill="{PURPLE}">GitHub Signals · last 12 months</text>'
-    s += f'<text x="792" y="38" text-anchor="end" font-size="11" fill="{MUTED}">@{esc(USER)} · refreshed {TODAY}</text>'
-    tw, th, gap, x0, y0 = 180, 64, 14, 28, 58
-    for i, (label, value, color) in enumerate(tiles):
-        x = x0 + (i % 4) * (tw + gap)
-        y = y0 + (i // 4) * (th + 12)
-        s += f"""<g class="t" style="animation-delay:{i * 0.08:.2f}s">
-  <rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="10" fill="{PANEL}" stroke="{BORDER}"/>
-  <rect x="{x}" y="{y + 12}" width="3" height="{th - 24}" rx="1.5" fill="{color}"/>
-  <text x="{x + 16}" y="{y + 24}" font-size="12" fill="{MUTED}">{esc(label)}</text>
-  <text x="{x + 16}" y="{y + 52}" font-size="25" font-weight="700" fill="{color}">{esc(value)}</text>
+    tw, th, gap, x0 = 141, 76, 12, 344
+    for i, (label, value, col) in enumerate(tiles):
+        x = x0 + (i % 3) * (tw + gap)
+        y = 58 + (i // 3) * (th + 12)
+        s += f"""<g class="t" style="animation-delay:{i * .08:.2f}s">
+  <rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="12" fill="{PANEL}" stroke="{BORDER}"/>
+  <rect x="{x + 14}" y="{y + 16}" width="22" height="3" rx="1.5" fill="{col}"/>
+  <text x="{x + 14}" y="{y + 38}" font-size="12" fill="{MUTED}">{esc(label)}</text>
+  <text x="{x + 14}" y="{y + 63}" font-size="22" font-weight="700" fill="{TEXT}">{esc(value)}</text>
 </g>"""
+    return s + "</svg>"
+
+
+def orbit_svg(d):
+    w, h = 400, 300
+    s = svg_open(w, h)
+    s += title("Language Orbit", "by code size", w=w, pad=24)
+    langs = sorted(d["langs"].items(), key=lambda kv: kv[1][0], reverse=True)[:6]
+    total = sum(v[0] for _, v in d["langs"].items())
+    if not total:
+        s += f'<text x="24" y="110" font-size="13" fill="{MUTED}">Push some code and your languages will start to orbit here.</text>'
+        return s + "</svg>"
+
+    cx, cy = 200, 150
+    for i, (name, (size, color)) in enumerate(langs):
+        r = 30 + 13 * i
+        share = size / total
+        pr = 4 + 8 * math.sqrt(share)
+        a = i * 67
+        s += f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{BORDER}" stroke-dasharray="2 5"/>'
+        s += (f'<g><animateTransform attributeName="transform" type="rotate" from="{a} {cx} {cy}" '
+              f'to="{a + 360} {cx} {cy}" dur="{12 + 6 * i}s" repeatCount="indefinite"/>'
+              f'<circle cx="{cx + r}" cy="{cy}" r="{pr * 2:.1f}" fill="{color}" opacity=".18"/>'
+              f'<circle cx="{cx + r}" cy="{cy}" r="{pr:.1f}" fill="{color}"/></g>')
+    s += f'<circle cx="{cx}" cy="{cy}" r="22" fill="{CORAL}" opacity=".15"/>'
+    s += f'<circle cx="{cx}" cy="{cy}" r="13" fill="url(#warm)"/>'
+
+    for i, (name, (size, color)) in enumerate(langs):
+        x = 24 + (i % 3) * 128
+        y = 264 + (i // 3) * 22
+        s += f'<circle cx="{x + 5}" cy="{y - 4}" r="5" fill="{color}"/>'
+        s += (f'<text x="{x + 16}" y="{y}" font-size="12" fill="{TEXT}">{esc(name)} '
+              f'<tspan fill="{MUTED}" font-size="11">{100 * size / total:.0f}%</tspan></text>')
+    return s + "</svg>"
+
+
+def rhythm_svg(d):
+    w, h = 400, 300
+    s = svg_open(w, h)
+    s += title("Weekly Rhythm", "last 12 months", w=w, pad=24)
+    wd = d["weekday"]
+    peak = max(1, max(wd))
+    base, top, left, slot, bw = 214, 80, 24, 352 / 7, 28
+
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        y = base - (base - top) * frac
+        s += f'<line x1="{left}" y1="{y:.1f}" x2="376" y2="{y:.1f}" stroke="{BORDER}" stroke-opacity=".6" stroke-dasharray="2 5"/>'
+    s += f'<line x1="{left}" y1="{base}" x2="376" y2="{base}" stroke="{BORDER}"/>'
+
+    hot = wd.index(max(wd)) if max(wd) > 0 else -1
+    for i, val in enumerate(wd):
+        x = left + i * slot + (slot - bw) / 2
+        bh = (base - top) * val / peak
+        fill = "url(#barhot)" if i == hot else "url(#bar)"
+        s += (f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw}" height="{max(bh, 0):.1f}" rx="6" fill="{fill}">'
+              f'<animate attributeName="height" from="0" to="{max(bh, 0):.1f}" dur="1s" begin="{(i + 1) * .12:.2f}s" fill="freeze"/>'
+              f'<animate attributeName="y" from="{base}" to="{base - bh:.1f}" dur="1s" begin="{(i + 1) * .12:.2f}s" fill="freeze"/></rect>')
+        s += f'<text x="{x + bw / 2:.1f}" y="{base - bh - 7:.1f}" text-anchor="middle" font-size="11" fill="{TEXT if i == hot else MUTED}">{val}</text>'
+        s += f'<text x="{x + bw / 2:.1f}" y="{base + 20}" text-anchor="middle" font-size="12" fill="{MUTED}">{DAYS[i]}</text>'
+
+    msg = f"Most active on {DAYS_LONG[hot]}" if hot >= 0 else "Your weekly pattern will appear after your next commits"
+    s += f'<text x="24" y="274" font-size="13" fill="{TEXT}">{esc(msg)}</text>'
     return s + "</svg>"
 
 
@@ -273,7 +320,6 @@ def constellation_svg(d):
     @keyframes shoot{0%{opacity:0;transform:translate(560px,40px)}3%{opacity:1}12%{opacity:0;transform:translate(770px,120px)}100%{opacity:0;transform:translate(770px,120px)}}
     """
     s = svg_open(w, h, css)
-    # faint background dust
     for _ in range(80):
         s += (f'<circle cx="{rng.uniform(14, w - 14):.1f}" cy="{rng.uniform(48, h - 28):.1f}" '
               f'r="{rng.uniform(.4, 1):.2f}" fill="{TEXT}" opacity="{rng.uniform(.08, .25):.2f}"/>')
@@ -295,13 +341,11 @@ def constellation_svg(d):
         y = 66 + dow * 22 + r.uniform(-5, 5)
         pos[i] = (x, y, count, wi)
 
-    lines = ""
     for i in range(1, len(d["days"])):
         a, b = pos[i - 1], pos[i]
         if a[2] > 0 and b[2] > 0 and a[3] == b[3]:
-            lines += (f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" '
-                      f'stroke="{PURPLE}" stroke-opacity=".4" stroke-width=".9"/>')
-    s += lines
+            s += (f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" '
+                  f'stroke="{PURPLE}" stroke-opacity=".4" stroke-width=".9"/>')
 
     for i, (x, y, count, _) in pos.items():
         if count == 0:
@@ -310,109 +354,30 @@ def constellation_svg(d):
         active += 1
         c = tier(count)
         r = 1.8 + math.sqrt(min(count, 14)) * 0.8
-        delay = (i * 0.37) % 4
         if count >= 3:
             s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 2.6:.1f}" fill="{c}" opacity=".16"/>'
-        s += (f'<circle class="s" style="animation-delay:{delay:.2f}s" cx="{x:.1f}" cy="{y:.1f}" '
+        s += (f'<circle class="s" style="animation-delay:{(i * 0.37) % 4:.2f}s" cx="{x:.1f}" cy="{y:.1f}" '
               f'r="{r:.1f}" fill="{c}"/>')
 
-    s += (f'<g class="shoot"><line x1="0" y1="0" x2="-46" y2="-17" stroke="url(#warm)" '
+    s += (f'<g class="shoot"><line x1="0" y1="0" x2="-46" y2="-17" stroke="{PEACH}" '
           f'stroke-width="1.8" stroke-linecap="round"/><circle r="2" fill="{PEACH}"/></g>')
-    s += f'<text x="28" y="36" font-size="17" font-weight="600" fill="{PURPLE}">Contribution Constellation</text>'
-    s += (f'<text x="792" y="36" text-anchor="end" font-size="11" fill="{MUTED}">'
-          f'{active} active days · {d["total"]:,} contributions · refreshed {TODAY}</text>')
+    s += title("Contribution Constellation", f"{active} active days · {d['total']:,} contributions · refreshed {TODAY}")
     s += (f'<text x="28" y="{h - 12}" font-size="11" fill="{MUTED}">'
           f'Every star is a day I built something. Brighter means busier, and lines join days worked back to back.</text>')
     return s + "</svg>"
 
 
-def languages_svg(d):
-    w = 400
-    h = 126 + 38 * math.ceil(min(len(d["langs"]), 7) / 2)
-    s = svg_open(w, h, ".t{opacity:0;animation:up .7s ease forwards}@keyframes up{from{opacity:0}to{opacity:1}}")
-    s += f'<text x="24" y="38" font-size="17" font-weight="600" fill="{PURPLE}">Top Languages</text>'
-    langs = sorted(d["langs"].items(), key=lambda kv: kv[1][0], reverse=True)
-    total = sum(v[0] for _, v in langs)
-    if not total:
-        s += f'<text x="24" y="100" font-size="13" fill="{MUTED}">Push some code and the languages show up here.</text>'
-        return s + "</svg>"
-    top = langs[:6]
-    rest = total - sum(v[0] for _, v in top)
-    rows = [(n, v[0], v[1]) for n, v in top]
-    if rest > 0:
-        rows.append(("Other", rest, MUTED))
-
-    bar_x, bar_y, bar_w, bar_h = 24, 56, 352, 12
-    s += f'<clipPath id="bar"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6"/></clipPath><g clip-path="url(#bar)">'
-    x = bar_x
-    for name, size, color in rows:
-        seg = bar_w * size / total
-        s += f'<rect x="{x:.1f}" y="{bar_y}" width="{seg + .5:.1f}" height="{bar_h}" fill="{color}"/>'
-        x += seg
-    s += "</g>"
-    for i, (name, size, color) in enumerate(rows[:8]):
-        col, row = i % 2, i // 2
-        cx, cy = 24 + col * 180, 104 + row * 38
-        pct = 100 * size / total
-        s += f"""<g class="t" style="animation-delay:{i * .08:.2f}s">
-  <circle cx="{cx + 6}" cy="{cy - 4}" r="5" fill="{color}"/>
-  <text x="{cx + 20}" y="{cy}" font-size="13" fill="{TEXT}">{esc(name)}</text>
-  <text x="{cx + 20}" y="{cy + 16}" font-size="11" fill="{MUTED}">{pct:.1f}%</text>
-</g>"""
-    s += f'<text x="24" y="{h - 14}" font-size="10" fill="{MUTED}">By code size across public repos · refreshed {TODAY}</text>'
-    return s + "</svg>"
-
-
-def leetcode_svg(solved, totals, ok=True):
-    w, h = 820, 168
-    s = svg_open(w, h)
-    s += f'<text x="28" y="38" font-size="17" font-weight="600" fill="{PURPLE}">LeetCode Progress</text>'
-    if not ok:
-        s += (f'<text x="28" y="86" font-size="14" fill="{TEXT}">Solving problems in Python, one pattern at a time.</text>'
-              f'<text x="28" y="112" font-size="12" fill="{MUTED}">Live counts will appear after the next successful refresh.</text>')
-        return s + "</svg>"
-    all_n = solved.get("All", 0)
-    s += f'<text x="28" y="104" font-size="52" font-weight="700" fill="url(#warm)">{all_n}</text>'
-    s += f'<text x="28" y="130" font-size="13" fill="{MUTED}">problems solved</text>'
-    s += f'<text x="792" y="38" text-anchor="end" font-size="11" fill="{MUTED}">@{esc(LEETCODE_USER)} · refreshed {TODAY}</text>'
-    colors = {"Easy": "#00B8A3", "Medium": "#FFC01E", "Hard": "#EF4743"}
-    for i, level in enumerate(["Easy", "Medium", "Hard"]):
-        y = 68 + i * 30
-        n, tot = solved.get(level, 0), max(1, totals.get(level, 1))
-        frac = min(1.0, n / tot)
-        s += f'<text x="260" y="{y + 11}" font-size="13" fill="{TEXT}">{level}</text>'
-        s += f'<rect x="330" y="{y}" width="380" height="10" rx="5" fill="{PANEL}" stroke="{BORDER}"/>'
-        if n:
-            bw = max(10, 380 * frac)
-            s += (f'<rect x="330" y="{y}" width="{bw:.1f}" height="10" rx="5" fill="{colors[level]}">'
-                  f'<animate attributeName="width" from="0" to="{bw:.1f}" dur="1.2s" begin="{(i + 1) * .2:.1f}s" fill="freeze"/></rect>')
-        s += f'<text x="792" y="{y + 11}" text-anchor="end" font-size="13" fill="{MUTED}">{n} / {tot}</text>'
-    return s + "</svg>"
-
-
 # --------------------------------------------------------------------------
 def main():
-    write("header.svg", header_svg())
-
-    failed = False
     try:
         data = fetch_github()
-        write("stats.svg", stats_svg(data))
-        write("constellation.svg", constellation_svg(data))
-        write("languages.svg", languages_svg(data))
-    except Exception as exc:  # keep going so LeetCode still gets a try
-        print("GitHub data failed:", exc, file=sys.stderr)
-        failed = True
-
-    try:
-        solved, totals = fetch_leetcode()
-        write("leetcode.svg", leetcode_svg(solved, totals))
     except Exception as exc:
-        print("LeetCode failed (keeping the old card if there is one):", exc, file=sys.stderr)
-        if not (OUT / "leetcode.svg").exists():
-            write("leetcode.svg", leetcode_svg({}, {}, ok=False))
-
-    sys.exit(1 if failed else 0)
+        print("GitHub data failed:", exc, file=sys.stderr)
+        sys.exit(1)
+    write("stats.svg", stats_svg(data))
+    write("orbit.svg", orbit_svg(data))
+    write("rhythm.svg", rhythm_svg(data))
+    write("constellation.svg", constellation_svg(data))
 
 
 if __name__ == "__main__":
