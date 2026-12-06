@@ -1,0 +1,50 @@
+name: Update profile visuals
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # every day, 03:00 UTC
+  workflow_dispatch:       # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-visuals
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Stats, constellation, languages, header and LeetCode cards (my own script)
+      - name: Draw profile cards
+        run: python scripts/build_profile.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.repository_owner }}
+          LEETCODE_USER: SNOZGle7Id
+
+      # The bonsai tree grown from the commit history
+      - name: Grow bonsai
+        uses: egorthinks/git-bonsai@v1
+        with:
+          output-dir: assets/bonsai
+          commit: false
+
+      - name: Save the new images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "chore: refresh profile visuals"
+            git push
+          fi
