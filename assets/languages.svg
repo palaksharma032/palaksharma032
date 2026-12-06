@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="202" viewBox="0 0 400 202" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0D1117"/><stop offset="1" stop-color="#151B2B"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#60A5FA"/>
+  </linearGradient>
+  <linearGradient id="warm" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFB4A2"/><stop offset=".5" stop-color="#FF6C61"/><stop offset="1" stop-color="#A78BFA"/>
+  </linearGradient>
+</defs>
+<style>
+  text{font-family:'Segoe UI',Ubuntu,'Helvetica Neue',Arial,sans-serif}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important} }
+  .t{opacity:0;animation:up .7s ease forwards}@keyframes up{from{opacity:0}to{opacity:1}}
+</style>
+<rect x="0.5" y="0.5" width="399" height="201" rx="14" fill="url(#bg)" stroke="#30363D"/>
+<text x="24" y="38" font-size="17" font-weight="600" fill="#A78BFA">Top Languages</text><clipPath id="bar"><rect x="24" y="56" width="352" height="12" rx="6"/></clipPath><g clip-path="url(#bar)"><rect x="24.0" y="56" width="128.2" height="12" fill="#663399"/><rect x="151.7" y="56" width="87.7" height="12" fill="#f1e05a"/><rect x="238.8" y="56" width="71.3" height="12" fill="#3572A5"/><rect x="309.7" y="56" width="66.8" height="12" fill="#e34c26"/></g><g class="t" style="animation-delay:0.00s">
+  <circle cx="30" cy="100" r="5" fill="#663399"/>
+  <text x="44" y="104" font-size="13" fill="#C9D1D9">CSS</text>
+  <text x="44" y="120" font-size="11" fill="#8B949E">36.3%</text>
+</g><g class="t" style="animation-delay:0.08s">
+  <circle cx="210" cy="100" r="5" fill="#f1e05a"/>
+  <text x="224" y="104" font-size="13" fill="#C9D1D9">JavaScript</text>
+  <text x="224" y="120" font-size="11" fill="#8B949E">24.8%</text>
+</g><g class="t" style="animation-delay:0.16s">
+  <circle cx="30" cy="138" r="5" fill="#3572A5"/>
+  <text x="44" y="142" font-size="13" fill="#C9D1D9">Python</text>
+  <text x="44" y="158" font-size="11" fill="#8B949E">20.1%</text>
+</g><g class="t" style="animation-delay:0.24s">
+  <circle cx="210" cy="138" r="5" fill="#e34c26"/>
+  <text x="224" y="142" font-size="13" fill="#C9D1D9">HTML</text>
+  <text x="224" y="158" font-size="11" fill="#8B949E">18.8%</text>
+</g><text x="24" y="188" font-size="10" fill="#8B949E">By code size across public repos · refreshed 06 Dec 2026</text></svg>
