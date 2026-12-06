@@ -1,4 +1,4 @@
- <div align="center">
+<div align="center">
 
 <table width="100%">
 <tr>
@@ -46,41 +46,41 @@
 
 <table width="100%">
 <tr>
-<td align="center" width="25%">
+<td colspan="3" align="center" valign="top" width="25%">
 <h2>🐍</h2>
 <strong>Python</strong><br/>
-<sub>Programming & Problem Solving</sub>
+<sub>Programming &<br/>Problem Solving</sub>
 </td>
-<td align="center" width="25%">
+<td colspan="3" align="center" valign="top" width="25%">
 <h2>🌐</h2>
-<strong>Web Development</strong><br/>
-<sub>HTML · CSS · JavaScript · React</sub>
+<strong>Web<br/>Development</strong><br/>
+<sub>HTML · CSS<br/>JavaScript · React</sub>
 </td>
-<td align="center" width="25%">
+<td colspan="3" align="center" valign="top" width="25%">
 <h2>🧩</h2>
-<strong>Data Structures & Algorithms</strong><br/>
-<sub>Logic · Algorithms · Coding Practice</sub>
+<strong>Data Structures<br/>& Algorithms</strong><br/>
+<sub>Logic · Algorithms<br/>Coding Practice</sub>
 </td>
-<td align="center" width="25%">
+<td colspan="3" align="center" valign="top" width="25%">
 <h2>🤖</h2>
-<strong>AI & Machine Learning</strong><br/>
-<sub>Python · Data Analysis · Generative AI</sub>
+<strong>AI & Machine<br/>Learning</strong><br/>
+<sub>Python · Data Analysis<br/>Generative AI</sub>
 </td>
 </tr>
-</table>
-
-<table width="100%">
 <tr>
-<td align="center" width="33%">
-<strong>📁 PROJECTS</strong><br/>
+<td colspan="4" align="center" valign="top" width="33%">
+<h2>📁</h2>
+<strong>PROJECTS</strong><br/>
 <sub>Practical Implementations</sub>
 </td>
-<td align="center" width="33%">
-<strong>💡 PROBLEM SOLVING</strong><br/>
+<td colspan="4" align="center" valign="top" width="33%">
+<h2>💡</h2>
+<strong>PROBLEM SOLVING</strong><br/>
 <sub>Algorithmic Thinking</sub>
 </td>
-<td align="center" width="33%">
-<strong>⚙️ DEVELOPMENT TOOLS</strong><br/>
+<td colspan="4" align="center" valign="top" width="33%">
+<h2>⚙️</h2>  
+<strong>DEVELOPMENT TOOLS</strong><br/>
 <sub>Git · GitHub · VS Code</sub>
 </td>
 </tr>
@@ -92,7 +92,18 @@
 
 <div align="center">
 
-<img src="https://github-readme-stats.vercel.app/api?username=palaksharma032&show_icons=true&hide_border=true&bg_color=0D1117&title_color=A78BFA&icon_color=60A5FA&text_color=C9D1D9&include_all_commits=true" width="100%" alt="GitHub Profile Statistics"/>
+<img src="assets/stats.svg" width="100%" alt="GitHub Profile Statistics"/>
+
+<table width="100%">
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="assets/orbit.svg" width="100%" alt="Language Orbit"/>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="assets/rhythm.svg" width="100%" alt="Weekly Rhythm"/>
+</td>
+</tr>
+</table>
 
 </div>
 
@@ -260,7 +271,7 @@ Discover more coding exercises, experiments, learning repositories, and developm
 <h3 align="center">📊 Data Science & AI/ML</h3>
 
 <p align="center">
-<img src="https://skillicons.dev/icons?i=numpy,pandas,matplotlib,python&theme=dark" />
+<img src="https://skillicons.dev/icons?i=numpy,python,pandas&theme=dark" />
 </p>
 
 <p align="center">
@@ -321,7 +332,7 @@ Discover more coding exercises, experiments, learning repositories, and developm
 </p>
 
 <p align="center">
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=palaksharma032&theme=react-dark&hide_border=true" width="100%" alt="GitHub Contribution Activity"/>
+<img src="assets/constellation.svg" width="100%" alt="My last year of contributions drawn as a night sky"/>
 </p>
 
 ---
