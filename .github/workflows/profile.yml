@@ -22,20 +22,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Stats, constellation, languages, header and LeetCode cards (my own script)
+      # Stats, language orbit, weekly rhythm and constellation (my own script)
       - name: Draw profile cards
         run: python scripts/build_profile.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
-          LEETCODE_USER: SNOZGle7Id
-
-      # The bonsai tree grown from the commit history
-      - name: Grow bonsai
-        uses: egorthinks/git-bonsai@v1
-        with:
-          output-dir: assets/bonsai
-          commit: false
 
       - name: Save the new images
         run: |
